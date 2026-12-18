@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ولاء بلس" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>ولاء بلس — نظام بطاقات الولاء الرقمية</title>
+  <!-- أيقونات PNG ملونة مولّدة برمجياً عبر Canvas -->
+  <link id="app-favicon" rel="icon" type="image/png" href="" />
+  <link id="app-apple-icon" rel="apple-touch-icon" sizes="180x180" type="image/png" href="" />
+
+  <style>
+    /* ===== متغيرات التصميم الأساسية ===== */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --rose: #e11d48;
+      --rose-bg: #ffe4e6;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 2px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", "Tajawal", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== الشريط العلوي ===== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+      background: #4f46e5;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sync-online {
+      background: var(--emerald-bg);
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+    .sync-online .sync-dot { background: #10b981; }
+
+    .sync-local {
+      background: var(--amber-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .sync-local .sync-dot { background: #f59e0b; }
+
+    /* ===== أزرار التنقل ===== */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+
+    .nav-btn:hover { background: #e2e8f0; }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px -3px rgba(79, 70, 229, 0.45);
+    }
+
+    .admin-icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: all 0.15s;
+    }
+
+    .admin-icon-btn:hover,
+    .admin-icon-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* ===== شريط التنبيهات (Toast) ===== */
+    .toast-container {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+    }
+
+    .toast {
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toast-info { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+    .toast-success { background: var(--emerald-bg); color: #065f46; border-color: #a7f3d0; }
+    .toast-warn { background: var(--amber-bg); color: #92400e; border-color: #fde68a; }
+    .toast-error { background: var(--rose-bg); color: #9f1239; border-color: #fecdd3; }
+
+    .toast-close {
+      appearance: none;
+      border: none;
+      background: rgba(0, 0, 0, 0.08);
+      color: inherit;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* ===== نافذة تأكيد داخلية (بديل آمن عن confirm) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .modal-card h3 {
+      margin-bottom: 8px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .modal-card p {
+      font-size: 13.5px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* ===== الحاوية الرئيسية ===== */
+    .main-container {
+      flex: 1;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .pill-indigo { background: #e0e7ff; color: #3730a3; }
+    .pill-teal { background: #ccfbf1; color: #0f766e; }
+    .pill-dark { background: #0f172a; color: #ffffff; }
+    .pill-emerald { background: var(--emerald-bg); color: #065f46; }
+    .pill-rose { background: var(--rose-bg); color: #9f1239; }
+    .pill-amber { background: var(--amber-bg); color: #92400e; }
+
+    h2 { font-size: 20px; font-weight: 900; color: var(--text); }
+    h3 { font-size: 16px; font-weight: 900; color: var(--text); }
+    .muted { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+    /* ===== الشبكة والنماذج والأزرار ===== */
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .card { padding: 24px; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-teal { background: var(--teal); color: #ffffff; }
+    .btn-teal:hover { background: var(--teal-dark); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-amber { background: #f59e0b; color: #ffffff; }
+    .btn-amber:hover { background: var(--amber); }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose-soft { background: var(--rose-bg); color: #9f1239; border: 1px solid #fecdd3; }
+    .btn-emerald-soft { background: var(--emerald-bg); color: #065f46; border: 1px solid #a7f3d0; }
+    .btn-indigo-soft { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .btn-amber-soft { background: var(--amber-bg); color: #92400e; border: 1px solid #fde68a; }
+    .btn-slate-soft { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-full { width: 100%; }
+
+    /* ===== بطاقات الإحصائيات ===== */
+    .stat-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .stat-indigo { background: #eef2ff; border-color: #c7d2fe; }
+    .stat-teal { background: #f0fdfa; border-color: #99f6e4; }
+    .stat-amber { background: #fffbeb; border-color: #fde68a; }
+    .stat-rose { background: #fff1f2; border-color: #fecdd3; }
+
+    .stat-label { font-size: 12px; font-weight: 700; color: #475569; }
+    .stat-value { font-size: 22px; font-weight: 900; color: var(--text); margin-top: 4px; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== شاشات تسجيل الدخول والإيقاف ===== */
+    .auth-box {
+      max-width: 440px;
+      margin: 12px auto;
+    }
+
+    .inquiry-box {
+      max-width: 680px;
+      margin: 8px auto;
+    }
+
+    .suspended-box {
+      max-width: 520px;
+      margin: 12px auto;
+      text-align: center;
+      border: 2px solid #fda4af;
+      background: #fff1f2;
+    }
+
+    .suspended-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--rose);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    /* ===== بطاقة نتيجة الاستعلام (للقراءة فقط) ===== */
+    .inquiry-result-card {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 1px solid #c7d2fe;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inquiry-balance-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .inquiry-balance-number {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+
+    /* ===== الجداول ===== */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+    }
+
+    thead tr {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 11px 10px;
+      font-weight: 900;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: #f8fafc; }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-input {
+      width: 68px !important;
+      padding: 6px 8px !important;
+      font-size: 12px !important;
+      text-align: center;
+    }
+
+    .feedback-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #334155;
+    }
+
+    .feedback-success { background: var(--emerald-bg); border-color: #a7f3d0; color: #065f46; }
+    .feedback-warn { background: var(--amber-bg); border-color: #fde68a; color: #92400e; }
+    .feedback-error { background: var(--rose-bg); border-color: #fecdd3; color: #9f1239; }
+
+    /* ===== التذييل ===== */
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .footer-lock {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .footer-lock:hover {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== الشريط العلوي ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" title="ولاء بلس">
+          <img id="header-brand-img" alt="ولاء بلس" src="" />
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">ولاء بلس</span>
+            <span id="sync-badge" class="sync-badge sync-local">
+              <span class="sync-dot"></span>
+              <span id="sync-badge-text">وضع محلي (احتياطي)</span>
+            </span>
+          </div>
+          <div class="brand-sub">إدارة ولاء العملاء • أختام مفتوحة (∞) • الاشتراك 5 دينار / عميل</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button id="tab-merchant" type="button" class="nav-btn active" onclick="window.switchTab('merchant')">
+          دخول التاجر / الكاشير
+        </button>
+        <button id="tab-inquiry" type="button" class="nav-btn" onclick="window.switchTab('inquiry')">
+          استعلام عن الأختام
+        </button>
+        <button id="tab-admin" type="button" class="admin-icon-btn" title="لوحة الإدارة" aria-label="لوحة الإدارة" onclick="window.switchTab('admin')">
+          🔒
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== شريط التنبيهات ==================== -->
+  <div id="toast-wrapper" class="toast-container hidden">
+    <div id="toast-box" class="toast toast-info">
+      <span id="toast-text"></span>
+      <button type="button" class="toast-close" onclick="window.hideToast()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تأكيد مخصصة ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="confirm-title">تأكيد العملية</h3>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-yes-btn" type="button" class="btn btn-rose">نعم، تأكيد</button>
+        <button type="button" class="btn btn-slate-soft" onclick="window.closeConfirmModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== المحتوى الرئيسي ==================== -->
+  <main class="main-container">
+
+    <!-- ======== 1. واجهة التاجر / الكاشير (الواجهة الافتراضية) ======== -->
+    <section id="view-merchant">
+      <!-- شاشة تسجيل دخول التاجر -->
+      <div id="merchant-login-card" class="card auth-box">
+        <div style="text-align:center; margin-bottom:20px;">
+          <span class="pill pill-teal">بوابة التاجر والكاشير</span>
+          <h2>تسجيل دخول التاجر</h2>
+          <p class="muted">أدخل اسم النشاط وكلمة المرور المكونة من 4 خانات.</p>
+        </div>
+
+        <form onsubmit="window.handleMerchantLogin(event)" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="field">
+            <label for="merchant-login-name">اسم النشاط التجاري</label>
+            <input id="merchant-login-name" type="text" required placeholder="مثال: مقهى الواحة" />
+          </div>
+          <div class="field">
+            <label for="merchant-login-pass">كلمة المرور (4 أحرف أو أرقام)</label>
+            <input
+              id="merchant-login-pass"
+              type="password"
+              minlength="4"
+              maxlength="4"
+              required
+              placeholder="••••"
+              style="text-align:center; letter-spacing:4px;"
+            />
+          </div>
+          <button type="submit" class="btn btn-teal btn-full">دخول إلى لوحة التاجر</button>
+        </form>
+      </div>
+
+      <!-- رسالة إيقاف النشاط -->
+      <div id="merchant-suspended-card" class="card suspended-box hidden">
+        <div class="suspended-icon">!</div>
+        <h2 style="color:#be123c; margin-bottom:8px;">تم إيقاف نشاط هذا المتجر، يرجى مراجعة الإدارة.</h2>
+        <p class="muted" style="color:#475569; margin-bottom:20px;">لا يمكن الدخول إلى لوحة التاجر أو إدارة العملاء حالياً.</p>
+        <button type="button" class="btn btn-dark" onclick="window.logoutMerchant(true)">العودة إلى تسجيل الدخول</button>
+      </div>
+
+      <!-- لوحة تحكم التاجر النشط -->
+      <div id="merchant-dashboard-card" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+        <!-- ترويسة وإحصائيات التاجر -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h2 id="active-merchant-name"></h2>
+                <span id="merchant-sub-status-pill" class="pill pill-emerald" style="margin:0;">نشط</span>
+              </div>
+              <p class="muted">إضافة عملاء، إدخال الكود وإضافة العدد الذي تختاره من الأختام، تعديل/خصم/تصفير الرصيد، ومراسلة واتساب.</p>
+            </div>
+            <button type="button" class="btn btn-rose-soft" onclick="window.logoutMerchant(false)">تسجيل خروج</button>
+          </div>
+
+          <div class="grid grid-4">
+            <div class="stat-box">
+              <div class="stat-label">إجمالي العملاء</div>
+              <div id="stat-merchant-customers" class="stat-value">0</div>
+            </div>
+            <div class="stat-box stat-indigo">
+              <div class="stat-label">إجمالي الأختام</div>
+              <div id="stat-merchant-stamps" class="stat-value">0</div>
+            </div>
+            <div class="stat-box stat-teal">
+              <div class="stat-label">رسوم الاشتراك (5د × عميل)</div>
+              <div id="stat-merchant-fee" class="stat-value">0 دينار</div>
+            </div>
+            <div class="stat-box stat-amber">
+              <div class="stat-label">انتهاء الاشتراك</div>
+              <div id="stat-merchant-expiry" class="stat-value" style="font-size:15px;">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- إدخال كود العميل + إضافة عميل -->
+        <div class="grid grid-2">
+          <!-- الإدخال السريع للكود -->
+          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <span class="pill pill-indigo">منح الأختام</span>
+              <h3>الإدخال السريع لكود العميل</h3>
+              <p class="muted">أدخل كود العميل واختر عدد الأختام المطلوب إضافتها (فاصل زمني 60 ثانية).</p>
+            </div>
+
+            <form onsubmit="window.handleManualStampSubmit(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input
+                id="scan-code-input"
+                type="text"
+                required
+                placeholder="أدخل كود العميل (مثال: WP-4821)"
+                style="flex:1; min-width:140px; text-transform:uppercase;"
+              />
+              <input
+                id="scan-stamps-qty"
+                type="number"
+                min="1"
+                value="1"
+                title="عدد الأختام المضافة"
+                placeholder="العدد"
+                style="width:76px; text-align:center;"
+              />
+              <button type="submit" class="btn btn-emerald">إضافة أختام</button>
+            </form>
+
+            <div id="scan-feedback-box" class="feedback-box">
+              بانتظار إدخال كود العميل... اختر عدد الأختام المطلوب إضافتها بحرية (مفتوح بلا حد أقصى).
+            </div>
+          </div>
+
+          <!-- إضافة عميل جديد -->
+          <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <span class="pill pill-teal">عميل جديد</span>
+              <h3>إضافة عميل</h3>
+              <p class="muted">أدخل اسم العميل ورقم هاتفه، وحدد رصيد الأختام الابتدائي (الافتراضي <strong>0</strong>).</p>
+            </div>
+
+            <form onsubmit="window.handleAddCustomer(event)" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="field">
+                <label for="new-cust-name">اسم العميل</label>
+                <input id="new-cust-name" type="text" required placeholder="مثال: سالم محمد" />
+              </div>
+              <div class="field">
+                <label for="new-cust-phone">رقم الهاتف (واتساب)</label>
+                <input id="new-cust-phone" type="tel" required placeholder="مثال: 0912345678" />
+              </div>
+              <div class="field">
+                <label for="new-cust-stamps">عدد الأختام الابتدائي (اختياري)</label>
+                <input id="new-cust-stamps" type="number" min="0" value="0" placeholder="0" />
+              </div>
+              <button type="submit" class="btn btn-teal btn-full">إضافة العميل وإنشاء الكود</button>
+            </form>
+
+            <div id="added-cust-summary" class="feedback-box feedback-success hidden">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <div>تمت الإضافة بنجاح (الرصيد: <strong id="added-cust-stamps">0</strong> ختم)</div>
+                  <div>الاسم: <strong id="added-cust-name"></strong> • الكود: <strong id="added-cust-code" class="mono"></strong></div>
+                </div>
+                <button id="added-cust-wa-btn" type="button" class="btn btn-emerald btn-sm">مشاركة واتساب</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- قائمة العملاء والتحكم الحر في الأختام -->
+        <div class="card">
+          <div class="card-header" style="align-items:center;">
+            <div>
+              <h3>قائمة العملاء والتحكم الحر في الأختام</h3>
+              <p class="muted">ابحث بالاسم أو الهاتف أو الكود، واختر عدد الأختام (+ إضافة، تعيين، خصم، تصفير، واتساب، حذف).</p>
+            </div>
+            <input
+              id="merchant-search-input"
+              type="text"
+              placeholder="بحث بالاسم أو الهاتف أو الكود..."
+              oninput="window.renderMerchantCustomers()"
+              style="max-width:260px;"
+            />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العميل</th>
+                  <th>الهاتف</th>
+                  <th>الكود الفريد</th>
+                  <th>الأختام</th>
+                  <th>آخر تحديث</th>
+                  <th>التحكم في الأختام والعميل</th>
+                </tr>
+              </thead>
+              <tbody id="merchant-customers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== 2. استعلام عن الأختام (للقراءة فقط) ======== -->
+    <section id="view-inquiry" class="hidden">
+      <div class="card inquiry-box">
+        <div style="text-align:center; margin-bottom:20px;">
+          <span class="pill pill-indigo">عرض للقراءة فقط</span>
+          <h2>استعلام عن الأختام</h2>
+          <p class="muted">تحقق من رصيد أختامك الحالي عبر رقم الهاتف أو الكود الفريد دون أي إمكانية للتعديل أو الإضافة.</p>
+        </div>
+
+        <form onsubmit="window.handleCustomerInquiry(event)" class="grid grid-3" style="margin-bottom:16px;">
+          <div class="field">
+            <label for="inquiry-store-select">المتجر (اختياري)</label>
+            <select id="inquiry-store-select">
+              <option value="">كل المتاجر المتاحة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inquiry-query-input">رقم الهاتف أو الكود الفريد</label>
+            <input
+              id="inquiry-query-input"
+              type="text"
+              required
+              placeholder="مثال: 0912345678 أو WP-4821"
+              style="text-transform:uppercase;"
+            />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-full">عرض الرصيد</button>
+          </div>
+        </form>
+
+        <div id="inquiry-feedback" class="feedback-box">
+          أدخل رقم الهاتف أو الكود الفريد لعرض رصيد الأختام المباشر من السحابة.
+        </div>
+
+        <div id="inquiry-results" style="margin-top:16px; display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- ======== 3. لوحة الإدارة المخفية (Hitem5967) ======== -->
+    <section id="view-admin" class="hidden">
+      <!-- شاشة دخول الإدارة -->
+      <div id="admin-login-card" class="card auth-box">
+        <div style="text-align:center; margin-bottom:20px;">
+          <span class="pill pill-dark">إدارة المنصة</span>
+          <h2>دخول الإدارة</h2>
+          <p class="muted">أدخل كلمة مرور الإدارة للمتابعة.</p>
+        </div>
+
+        <form onsubmit="window.handleAdminLogin(event)" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="field">
+            <label for="admin-pass-input">كلمة المرور</label>
+            <input id="admin-pass-input" type="password" required placeholder="••••••••" style="text-align:center;" />
+          </div>
+          <button type="submit" class="btn btn-dark btn-full">فتح لوحة الإدارة</button>
+        </form>
+      </div>
+
+      <!-- لوحة تحكم الإدارة -->
+      <div id="admin-dashboard-card" class="card hidden" style="display:flex; flex-direction:column; gap:20px;">
+        <div class="card-header">
+          <div>
+            <h2>لوحة إدارة ولاء بلس</h2>
+            <p class="muted">رسوم الاشتراك: <strong>5 دينار × عدد العملاء</strong> • التجديد: <strong>+30 يوماً</strong></p>
+          </div>
+          <button type="button" class="btn btn-rose-soft" onclick="window.logoutAdmin()">إغلاق الإدارة</button>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="stat-box">
+            <div class="stat-label">عدد التجار</div>
+            <div id="admin-stat-merchants" class="stat-value">0</div>
+          </div>
+          <div class="stat-box stat-indigo">
+            <div class="stat-label">إجمالي العملاء</div>
+            <div id="admin-stat-customers" class="stat-value">0</div>
+          </div>
+          <div class="stat-box stat-teal">
+            <div class="stat-label">إجمالي الاشتراكات</div>
+            <div id="admin-stat-fees" class="stat-value">0 دينار</div>
+          </div>
+          <div class="stat-box stat-rose">
+            <div class="stat-label">الأنشطة الموقوفة</div>
+            <div id="admin-stat-suspended" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <form onsubmit="window.handleAddMerchant(event)" class="grid grid-4" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px;">
+          <input id="new-merch-name" type="text" required placeholder="اسم النشاط التجاري" />
+          <input id="new-merch-pass" type="text" minlength="4" maxlength="4" required placeholder="كلمة المرور (4 خانات)" style="text-align:center;" />
+          <input id="new-merch-phone" type="tel" placeholder="هاتف التاجر (اختياري)" />
+          <button type="submit" class="btn btn-primary">+ إضافة تاجر جديد</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>النشاط التجاري</th>
+                <th>الرمز (4)</th>
+                <th>العملاء</th>
+                <th>الرسوم (5د × عميل)</th>
+                <th>انتهاء الاشتراك</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="admin-merchants-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== التذييل ==================== -->
+  <footer class="app-footer">
+    <span>ولاء بلس — مزامنة سحابية فورية مع مشروع <strong>hz-gruop</strong> ونسخ احتياطي محلي فوري</span>
+    <button type="button" class="footer-lock" onclick="window.switchTab('admin')">🔒 الإدارة</button>
+  </footer>
+
+  <!-- ==================== Firebase Compat SDKs (تحميل آمن غير معطِّل) ==================== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+
+  <!-- ==================== منطق التطبيق الكامل ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      var MERCHANTS_KEY = "walaa_plus_merchants_v6";
+      var CUSTOMERS_KEY = "walaa_plus_customers_v6";
+      var ADMIN_PASS = "Hitem5967";
+      var FEE_PER_CUSTOMER = 5;
+      var COOLDOWN_MS = 60 * 1000;
+
+      var merchants = [];
+      var customers = [];
+      var activeMerchantId = null;
+      var isAdminAuthed = false;
+      var toastTimer = null;
+      var db = null;
+      var pendingConfirmCallback = null;
+      var lastInquiryQuery = "";
+      var lastInquiryMerchantId = "";
+
+      /* ---------- أدوات مساعدة آمنة ---------- */
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function normalizePhone(phone) {
+        return String(phone || "").replace(/\D+/g, "");
+      }
+
+      function generateId(prefix) {
+        return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function formatDate(ts) {
+        if (!ts) return "—";
+        try {
+          return new Date(Number(ts)).toLocaleDateString("ar-EG", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+          });
+        } catch (e) {
+          return "—";
+        }
+      }
+
+      function formatTimeShort(ts) {
+        if (!ts) return "لم يُختم بعد";
+        try {
+          return new Date(Number(ts)).toLocaleTimeString("ar-EG", {
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (e) {
+          return "—";
+        }
+      }
+
+      function daysLeft(m) {
+        var exp = Number(m && m.subscriptionExpiresAt ? m.subscriptionExpiresAt : 0);
+        if (!exp) return 30;
+        return Math.ceil((exp - Date.now()) / (1000 * 60 * 60 * 24));
+      }
+
+      function calcFee(customerCount) {
+        return Math.max(0, Number(customerCount || 0)) * FEE_PER_CUSTOMER;
+      }
+
+      /* ---------- 1. توليد أيقونة ولاء بلس الملونة عبر Canvas PNG ---------- */
+      function drawBrandIconCanvas(size) {
+        try {
+          var canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return "";
+
+          var grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, "#312e81");
+          grad.addColorStop(0.32, "#6d28d9");
+          grad.addColorStop(0.68, "#0d9488");
+          grad.addColorStop(1, "#f59e0b");
+
+          var r = size * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(size - r, 0);
+          ctx.quadraticCurveTo(size, 0, size, r);
+          ctx.lineTo(size, size - r);
+          ctx.quadraticCurveTo(size, size, size - r, size);
+          ctx.lineTo(r, size);
+          ctx.quadraticCurveTo(0, size, 0, size - r);
+          ctx.lineTo(0, r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          var glow = ctx.createRadialGradient(
+            size * 0.28, size * 0.22, size * 0.02,
+            size * 0.28, size * 0.22, size * 0.45
+          );
+          glow.addColorStop(0, "rgba(255,255,255,0.34)");
+          glow.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(size * 0.77, size * 0.23, size * 0.036, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath();
+          ctx.arc(size * 0.72, size * 0.17, size * 0.018, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.shadowColor = "rgba(15, 23, 42, 0.25)";
+          ctx.shadowBlur = size * 0.06;
+          ctx.font = "900 " + Math.round(size * 0.54) + 'px "Cairo", Tahoma, Arial, sans-serif';
+          ctx.fillText("و", size * 0.5, size * 0.54);
+
+          return canvas.toDataURL("image/png");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function applyBrandIcons() {
+        var icon180 = drawBrandIconCanvas(180);
+        var icon512 = drawBrandIconCanvas(512);
+        var fav = document.getElementById("app-favicon");
+        var apple = document.getElementById("app-apple-icon");
+        var img = document.getElementById("header-brand-img");
+        if (fav && icon512) fav.href = icon512;
+        if (apple && icon180) apple.href = icon180;
+        if (img && icon180) img.src = icon180;
+      }
+
+      /* ---------- التنبيهات ونوافذ التأكيد الداخلية ---------- */
+      function showToast(message, type) {
+        try {
+          var wrap = document.getElementById("toast-wrapper");
+          var box = document.getElementById("toast-box");
+          var text = document.getElementById("toast-text");
+          if (!wrap || !box || !text) return;
+
+          var cls = "toast-info";
+          if (type === "success") cls = "toast-success";
+          else if (type === "warn") cls = "toast-warn";
+          else if (type === "error") cls = "toast-error";
+
+          box.className = "toast " + cls;
+          text.textContent = message;
+          wrap.classList.remove("hidden");
+
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            window.hideToast();
+          }, 4500);
+        } catch (e) {}
+      }
+
+      window.hideToast = function () {
+        var wrap = document.getElementById("toast-wrapper");
+        if (wrap) wrap.classList.add("hidden");
+      };
+
+      function openConfirmModal(title, message, onConfirm) {
+        var modal = document.getElementById("confirm-modal");
+        var tEl = document.getElementById("confirm-title");
+        var mEl = document.getElementById("confirm-message");
+        var yesBtn = document.getElementById("confirm-yes-btn");
+        if (!modal || !tEl || !mEl || !yesBtn) return;
+
+        tEl.textContent = title || "تأكيد العملية";
+        mEl.textContent = message || "";
+        pendingConfirmCallback = typeof onConfirm === "function" ? onConfirm : null;
+
+        yesBtn.onclick = function () {
+          var cb = pendingConfirmCallback;
+          window.closeConfirmModal();
+          if (cb) {
+            try { cb(); } catch (e) {}
+          }
+        };
+        modal.classList.remove("hidden");
+      }
+
+      window.closeConfirmModal = function () {
+        var modal = document.getElementById("confirm-modal");
+        if (modal) modal.classList.add("hidden");
+        pendingConfirmCallback = null;
+      };
+
+      /* ---------- مؤشر حالة السحابة ---------- */
+      function setSyncStatus(isOnline) {
+        var badge = document.getElementById("sync-badge");
+        var text = document.getElementById("sync-badge-text");
+        if (!badge || !text) return;
+        if (isOnline) {
+          badge.className = "sync-badge sync-online";
+          text.textContent = "متصل بالسحابة";
+        } else {
+          badge.className = "sync-badge sync-local";
+          text.textContent = "وضع محلي (احتياطي)";
+        }
+      }
+
+      /* ---------- التخزين المحلي السريع ---------- */
+      function loadLocalData() {
+        try {
+          var rm = localStorage.getItem(MERCHANTS_KEY);
+          if (rm) {
+            var pm = JSON.parse(rm);
+            if (Array.isArray(pm)) merchants = pm;
+          }
+        } catch (e) {
+          merchants = [];
+        }
+        try {
+          var rc = localStorage.getItem(CUSTOMERS_KEY);
+          if (rc) {
+            var pc = JSON.parse(rc);
+            if (Array.isArray(pc)) customers = pc;
+          }
+        } catch (e) {
+          customers = [];
+        }
+      }
+
+      function saveLocalData() {
+        try { localStorage.setItem(MERCHANTS_KEY, JSON.stringify(merchants)); } catch (e) {}
+        try { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers)); } catch (e) {}
+      }
+
+      /* ---------- 2. Firebase Firestore (`hz-gruop`) Real-time Sync ---------- */
+      function initFirebaseSync() {
+        try {
+          if (typeof window.firebase === "undefined" || !window.firebase.firestore) {
+            setSyncStatus(false);
+            return;
+          }
+          if (!window.firebase.apps || window.firebase.apps.length === 0) {
+            window.firebase.initializeApp({ projectId: "hz-gruop" });
+          }
+          db = window.firebase.firestore();
+
+          db.collection("merchants").onSnapshot(
+            function (snap) {
+              var remote = [];
+              snap.forEach(function (doc) {
+                var d = doc.data();
+                if (d && (d.id || doc.id)) {
+                  d.id = d.id || doc.id;
+                  remote.push(d);
+                }
+              });
+              merchants = remote;
+              saveLocalData();
+              setSyncStatus(true);
+              refreshAllVisibleViews();
+            },
+            function () {
+              setSyncStatus(false);
+            }
+          );
+
+          db.collection("customers").onSnapshot(
+            function (snap) {
+              var remote = [];
+              snap.forEach(function (doc) {
+                var d = doc.data();
+                if (d && (d.id || doc.id)) {
+                  d.id = d.id || doc.id;
+                  remote.push(d);
+                }
+              });
+              customers = remote;
+              saveLocalData();
+              setSyncStatus(true);
+              refreshAllVisibleViews();
+            },
+            function () {
+              setSyncStatus(false);
+            }
+          );
+        } catch (err) {
+          setSyncStatus(false);
+        }
+      }
+
+      function syncMerchantToCloud(m) {
+        if (!db || !m || !m.id) return;
+        try {
+          db.collection("merchants").doc(m.id).set(m, { merge: true })
+            .then(function () { setSyncStatus(true); })
+            .catch(function () { setSyncStatus(false); });
+        } catch (e) { setSyncStatus(false); }
+      }
+
+      function deleteMerchantFromCloud(id) {
+        if (!db || !id) return;
+        try {
+          db.collection("merchants").doc(id).delete().catch(function () {});
+        } catch (e) {}
+      }
+
+      function syncCustomerToCloud(c) {
+        if (!db || !c || !c.id) return;
+        try {
+          db.collection("customers").doc(c.id).set(c, { merge: true })
+            .then(function () { setSyncStatus(true); })
+            .catch(function () { setSyncStatus(false); });
+        } catch (e) { setSyncStatus(false); }
+      }
+
+      function deleteCustomerFromCloud(id) {
+        if (!db || !id) return;
+        try {
+          db.collection("customers").doc(id).delete().catch(function () {});
+        } catch (e) {}
+      }
+
+      function getMerchantCustomers(merchantId) {
+        return customers.filter(function (c) { return c && c.merchantId === merchantId; });
+      }
+
+      function refreshAllVisibleViews() {
+        try {
+          var merchView = document.getElementById("view-merchant");
+          var inquiryView = document.getElementById("view-inquiry");
+          var adminView = document.getElementById("view-admin");
+          if (merchView && !merchView.classList.contains("hidden")) {
+            syncMerchantView();
+          }
+          if (inquiryView && !inquiryView.classList.contains("hidden")) {
+            populateInquiryStores();
+            if (lastInquiryQuery) renderInquiryResults(lastInquiryQuery, lastInquiryMerchantId, false);
+          }
+          if (adminView && !adminView.classList.contains("hidden") && isAdminAuthed) {
+            renderAdminTable();
+          }
+        } catch (e) {}
+      }
+
+      /* ---------- 3. تبديل الواجهات الفوري ---------- */
+      window.switchTab = function (tabName) {
+        window.closeConfirmModal();
+
+        if (tabName !== "merchant") activeMerchantId = null;
+        if (tabName !== "admin") isAdminAuthed = false;
+
+        var tabs = ["merchant", "inquiry", "admin"];
+        for (var i = 0; i < tabs.length; i++) {
+          var t = tabs[i];
+          var view = document.getElementById("view-" + t);
+          var btn = document.getElementById("tab-" + t);
+          if (view) view.classList.toggle("hidden", t !== tabName);
+          if (btn) btn.classList.toggle("active", t === tabName);
+        }
+
+        if (tabName === "merchant") syncMerchantView();
+        else if (tabName === "inquiry") {
+          populateInquiryStores();
+          if (lastInquiryQuery) renderInquiryResults(lastInquiryQuery, lastInquiryMerchantId, false);
+        } else if (tabName === "admin") syncAdminView();
+      };
+
+      /* ---------- 4. استعلام العميل عن الأختام (للقراءة فقط) ---------- */
+      function populateInquiryStores() {
+        var select = document.getElementById("inquiry-store-select");
+        if (!select) return;
+        var prev = select.value || lastInquiryMerchantId || "";
+        var activeMerchants = merchants.filter(function (m) { return !m.suspended; });
+
+        var optionsHtml = '<option value="">كل المتاجر المتاحة</option>';
+        for (var i = 0; i < activeMerchants.length; i++) {
+          var m = activeMerchants[i];
+          optionsHtml += '<option value="' + escapeHtml(m.id) + '">' + escapeHtml(m.name) + "</option>";
+        }
+        select.innerHTML = optionsHtml;
+        if (prev && activeMerchants.some(function (m) { return m.id === prev; })) {
+          select.value = prev;
+        }
+      }
+
+      function renderInquiryResults(rawQuery, storeId, notify) {
+        var fb = document.getElementById("inquiry-feedback");
+        var container = document.getElementById("inquiry-results");
+        if (!fb || !container) return;
+
+        var trimmed = String(rawQuery || "").trim();
+        var upper = trimmed.toUpperCase();
+        var digits = normalizePhone(trimmed);
+
+        var suspendedIds = {};
+        merchants.forEach(function (m) {
+          if (m.suspended) suspendedIds[m.id] = true;
+        });
+
+        var merchantMap = {};
+        merchants.forEach(function (m) { merchantMap[m.id] = m; });
+
+        var matches = customers.filter(function (c) {
+          if (!c || suspendedIds[c.merchantId]) return false;
+          if (storeId && c.merchantId !== storeId) return false;
+          var codeMatch = String(c.code || "").trim().toUpperCase() === upper;
+          var custDigits = normalizePhone(c.phone);
+          var phoneMatch = digits.length >= 4 && custDigits.indexOf(digits) !== -1;
+          return codeMatch || phoneMatch;
+        });
+
+        if (matches.length === 0) {
+          container.innerHTML = "";
+          fb.className = "feedback-box feedback-error";
+          fb.textContent = "لم يتم العثور على سجل مطابق لرقم الهاتف أو الكود المدخل.";
+          if (notify) showToast("لم يتم العثور على رصيد مطابق.", "warn");
+          return;
+        }
+
+        fb.className = "feedback-box feedback-success";
+        fb.textContent = "تم العثور على " + matches.length + " بطاقة رصيد (عرض للقراءة فقط).";
+
+        container.innerHTML = matches.map(function (c) {
+          var m = merchantMap[c.merchantId];
+          var storeName = m ? m.name : "متجر";
+          return (
+            '<div class="inquiry-result-card">' +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
+            '<div>' +
+            '<span class="pill pill-teal" style="margin:0 0 4px;">' + escapeHtml(storeName) + "</span>" +
+            '<h3 style="font-size:18px;">' + escapeHtml(c.name) + "</h3>" +
+            '<div class="muted">الكود: <span class="mono" style="color:#3730a3; font-weight:900;">' + escapeHtml(c.code) + "</span> • الهاتف: <span dir='ltr'>" + escapeHtml(c.phone) + "</span></div>" +
+            "</div>" +
+            '<span class="pill pill-indigo" style="margin:0;">قراءة فقط</span>' +
+            "</div>" +
+            '<div class="inquiry-balance-banner">' +
+            '<div>' +
+            '<div class="stat-label">رصيد الأختام الحالي</div>' +
+            '<div class="inquiry-balance-number">' + Number(c.stamps || 0) + " ختم</div>" +
+            "</div>" +
+            '<div style="text-align:left; font-size:12px; color:#64748b; font-weight:700;">' +
+            "<div>آخر تحديث: <strong>" + formatTimeShort(c.lastStampedAt) + "</strong></div>" +
+            "<div>إضافة/خصم الأختام تتم عبر الكاشير فقط</div>" +
+            "</div>" +
+            "</div>" +
+            "</div>"
+          );
+        }).join("");
+
+        if (notify) showToast("تم عرض رصيد الأختام بنجاح.", "success");
+      }
+
+      window.handleCustomerInquiry = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var qEl = document.getElementById("inquiry-query-input");
+        var sEl = document.getElementById("inquiry-store-select");
+        var q = qEl ? qEl.value : "";
+        var s = sEl ? sEl.value : "";
+        lastInquiryQuery = String(q || "").trim();
+        lastInquiryMerchantId = s || "";
+        renderInquiryResults(lastInquiryQuery, lastInquiryMerchantId, true);
+        return false;
+      };
+
+      /* ---------- 5. لوحة الإدارة المخفية (Hitem5967) ---------- */
+      function syncAdminView() {
+        var loginCard = document.getElementById("admin-login-card");
+        var dashCard = document.getElementById("admin-dashboard-card");
+        if (loginCard) loginCard.classList.toggle("hidden", isAdminAuthed);
+        if (dashCard) dashCard.classList.toggle("hidden", !isAdminAuthed);
+        if (isAdminAuthed) renderAdminTable();
+      }
+
+      window.handleAdminLogin = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var input = document.getElementById("admin-pass-input");
+        var val = (input ? input.value : "").trim();
+        if (val !== ADMIN_PASS) {
+          showToast("كلمة مرور الإدارة غير صحيحة.", "error");
+          return false;
+        }
+        if (input) input.value = "";
+        isAdminAuthed = true;
+        syncAdminView();
+        showToast("تم فتح لوحة الإدارة.", "success");
+        return false;
+      };
+
+      window.logoutAdmin = function () {
+        isAdminAuthed = false;
+        syncAdminView();
+        showToast("تم إغلاق جلسة الإدارة.", "info");
+      };
+
+      window.handleAddMerchant = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        try {
+          var nameEl = document.getElementById("new-merch-name");
+          var passEl = document.getElementById("new-merch-pass");
+          var phoneEl = document.getElementById("new-merch-phone");
+
+          var name = (nameEl ? nameEl.value : "").trim();
+          var pass = (passEl ? passEl.value : "").trim();
+          var phone = (phoneEl ? phoneEl.value : "").trim();
+
+          if (!name || pass.length !== 4) {
+            showToast("أدخل اسم النشاط وكلمة مرور من 4 خانات.", "warn");
+            return false;
+          }
+
+          var exists = merchants.some(function (m) {
+            return String(m.name || "").trim().toLowerCase() === name.toLowerCase();
+          });
+          if (exists) {
+            showToast("هذا النشاط التجاري مضاف مسبقاً.", "warn");
+            return false;
+          }
+
+          var now = Date.now();
+          var newM = {
+            id: generateId("m"),
+            name: name,
+            password: pass,
+            phone: phone,
+            suspended: false,
+            subscriptionExpiresAt: now + 30 * 24 * 60 * 60 * 1000,
+            createdAt: now
+          };
+
+          merchants.push(newM);
+          saveLocalData();
+          syncMerchantToCloud(newM);
+
+          if (nameEl) nameEl.value = "";
+          if (passEl) passEl.value = "";
+          if (phoneEl) phoneEl.value = "";
+
+          renderAdminTable();
+          populateInquiryStores();
+          showToast('تمت إضافة النشاط "' + name + '" بنجاح.', "success");
+        } catch (err) {
+          showToast("حدث خطأ أثناء إضافة التاجر.", "error");
+        }
+        return false;
+      };
+
+      window.toggleMerchantStatus = function (id) {
+        var m = merchants.find(function (x) { return x.id === id; });
+        if (!m) return;
+        m.suspended = !m.suspended;
+        if (m.suspended && activeMerchantId === m.id) {
+          activeMerchantId = null;
+        }
+        saveLocalData();
+        syncMerchantToCloud(m);
+        renderAdminTable();
+        populateInquiryStores();
+        showToast(m.suspended ? 'تم إيقاف "' + m.name + '".' : 'تم تفعيل "' + m.name + '".', m.suspended ? "warn" : "success");
+      };
+
+      window.renewMerchant = function (id) {
+        var m = merchants.find(function (x) { return x.id === id; });
+        if (!m) return;
+        var base = Math.max(Date.now(), Number(m.subscriptionExpiresAt || Date.now()));
+        m.subscriptionExpiresAt = base + 30 * 24 * 60 * 60 * 1000;
+        saveLocalData();
+        syncMerchantToCloud(m);
+        renderAdminTable();
+        showToast('تم تجديد اشتراك "' + m.name + '" لمدة +30 يوماً.', "success");
+      };
+
+      window.deleteMerchantById = function (id) {
+        var m = merchants.find(function (x) { return x.id === id; });
+        if (!m) return;
+        openConfirmModal(
+          "حذف النشاط التجاري",
+          'هل أنت متأكد من حذف "' + m.name + '" وجميع عملائه نهائياً؟',
+          function () {
+            merchants = merchants.filter(function (x) { return x.id !== id; });
+            var removedCustomers = customers.filter(function (c) { return c.merchantId === id; });
+            customers = customers.filter(function (c) { return c.merchantId !== id; });
+            if (activeMerchantId === id) activeMerchantId = null;
+
+            saveLocalData();
+            deleteMerchantFromCloud(id);
+            removedCustomers.forEach(function (c) { deleteCustomerFromCloud(c.id); });
+
+            renderAdminTable();
+            populateInquiryStores();
+            showToast('تم حذف النشاط "' + m.name + '".', "info");
+          }
+        );
+      };
+
+      function renderAdminTable() {
+        var totalCust = customers.length;
+        var totalFee = calcFee(totalCust);
+        var suspendedCount = merchants.filter(function (m) { return !!m.suspended; }).length;
+
+        document.getElementById("admin-stat-merchants").textContent = String(merchants.length);
+        document.getElementById("admin-stat-customers").textContent = String(totalCust);
+        document.getElementById("admin-stat-fees").textContent = totalFee + " دينار";
+        document.getElementById("admin-stat-suspended").textContent = String(suspendedCount);
+
+        var tbody = document.getElementById("admin-merchants-tbody");
+        if (!tbody) return;
+
+        if (merchants.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:26px; color:#94a3b8;">لا يوجد تجار مضافون بعد.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = merchants.map(function (m) {
+          var cCount = getMerchantCustomers(m.id).length;
+          var fee = calcFee(cCount);
+          var rem = daysLeft(m);
+          var badge = m.suspended
+            ? '<span class="pill pill-rose" style="margin:0;">موقوف</span>'
+            : (rem <= 0
+              ? '<span class="pill pill-amber" style="margin:0;">منتهي</span>'
+              : '<span class="pill pill-emerald" style="margin:0;">نشط</span>');
+
+          return (
+            "<tr>" +
+            "<td style='font-weight:900;'>" + escapeHtml(m.name) + "</td>" +
+            "<td class='mono'>" + escapeHtml(m.password) + "</td>" +
+            "<td style='color:#4338ca; font-weight:900;'>" + cCount + "</td>" +
+            "<td style='color:#0f766e; font-weight:900;'>" + fee + " دينار</td>" +
+            "<td style='font-size:12px; color:#475569;'>" + formatDate(m.subscriptionExpiresAt) + " (" + rem + " يوم)</td>" +
+            "<td>" + badge + "</td>" +
+            "<td><div class='actions-row'>" +
+            "<button type='button' class='btn btn-indigo-soft btn-sm' onclick=\"window.renewMerchant('" + m.id + "')\">+30 يوم</button>" +
+            "<button type='button' class='btn " + (m.suspended ? "btn-emerald-soft" : "btn-amber-soft") + " btn-sm' onclick=\"window.toggleMerchantStatus('" + m.id + "')\">" + (m.suspended ? "تفعيل" : "إيقاف") + "</button>" +
+            "<button type='button' class='btn btn-rose-soft btn-sm' onclick=\"window.deleteMerchantById('" + m.id + "')\">حذف</button>" +
+            "</div></td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      /* ---------- 6. التاجر / الكاشير ---------- */
+      function syncMerchantView() {
+        var loginCard = document.getElementById("merchant-login-card");
+        var suspCard = document.getElementById("merchant-suspended-card");
+        var dashCard = document.getElementById("merchant-dashboard-card");
+
+        var current = merchants.find(function (m) { return m.id === activeMerchantId; });
+
+        if (current && current.suspended) {
+          activeMerchantId = null;
+          if (loginCard) loginCard.classList.add("hidden");
+          if (dashCard) dashCard.classList.add("hidden");
+          if (suspCard) suspCard.classList.remove("hidden");
+          showToast("تم إيقاف نشاط هذا المتجر، يرجى مراجعة الإدارة.", "error");
+          return;
+        }
+
+        if (!current) {
+          if (loginCard) loginCard.classList.remove("hidden");
+          if (suspCard) suspCard.classList.add("hidden");
+          if (dashCard) dashCard.classList.add("hidden");
+          return;
+        }
+
+        if (loginCard) loginCard.classList.add("hidden");
+        if (suspCard) suspCard.classList.add("hidden");
+        if (dashCard) dashCard.classList.remove("hidden");
+
+        document.getElementById("active-merchant-name").textContent = current.name;
+        var pill = document.getElementById("merchant-sub-status-pill");
+        var rem = daysLeft(current);
+        if (pill) {
+          if (rem <= 0) {
+            pill.className = "pill pill-amber";
+            pill.textContent = "منتهي (" + rem + " يوم)";
+          } else {
+            pill.className = "pill pill-emerald";
+            pill.textContent = "نشط (" + rem + " يوم متبقي)";
+          }
+          pill.style.margin = "0";
+        }
+
+        updateMerchantStats(current);
+        window.renderMerchantCustomers();
+      }
+
+      window.handleMerchantLogin = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var nameEl = document.getElementById("merchant-login-name");
+        var passEl = document.getElementById("merchant-login-pass");
+        var name = (nameEl ? nameEl.value : "").trim();
+        var pass = (passEl ? passEl.value : "").trim();
+
+        var found = merchants.find(function (m) {
+          return String(m.name || "").trim().toLowerCase() === name.toLowerCase() && m.password === pass;
+        });
+
+        if (!found) {
+          showToast("بيانات الدخول غير صحيحة. تأكد من اسم النشاط وكلمة المرور.", "error");
+          return false;
+        }
+
+        if (found.suspended) {
+          activeMerchantId = null;
+          document.getElementById("merchant-login-card").classList.add("hidden");
+          document.getElementById("merchant-dashboard-card").classList.add("hidden");
+          document.getElementById("merchant-suspended-card").classList.remove("hidden");
+          showToast("تم إيقاف نشاط هذا المتجر، يرجى مراجعة الإدارة.", "error");
+          return false;
+        }
+
+        activeMerchantId = found.id;
+        if (nameEl) nameEl.value = "";
+        if (passEl) passEl.value = "";
+        syncMerchantView();
+        showToast("مرحباً بك في " + found.name, "success");
+        return false;
+      };
+
+      window.logoutMerchant = function (toLogin) {
+        activeMerchantId = null;
+        if (toLogin) {
+          document.getElementById("merchant-suspended-card").classList.add("hidden");
+          document.getElementById("merchant-login-card").classList.remove("hidden");
+        } else {
+          syncMerchantView();
+        }
+      };
+
+      function updateMerchantStats(m) {
+        var list = getMerchantCustomers(m.id);
+        var sumStamps = list.reduce(function (acc, c) { return acc + Number(c.stamps || 0); }, 0);
+        document.getElementById("stat-merchant-customers").textContent = String(list.length);
+        document.getElementById("stat-merchant-stamps").textContent = String(sumStamps);
+        document.getElementById("stat-merchant-fee").textContent = calcFee(list.length) + " دينار";
+        document.getElementById("stat-merchant-expiry").textContent = formatDate(m.subscriptionExpiresAt);
+      }
+
+      function generateUniqueCustomerCode(merchantId) {
+        var existing = {};
+        getMerchantCustomers(merchantId).forEach(function (c) { existing[c.code] = true; });
+        var code = "";
+        do {
+          code = "WP-" + Math.floor(1000 + Math.random() * 9000);
+        } while (existing[code]);
+        return code;
+      }
+
+      window.handleAddCustomer = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        try {
+          var m = merchants.find(function (x) { return x.id === activeMerchantId; });
+          if (!m) return false;
+          if (m.suspended) { syncMerchantView(); return false; }
+
+          var nameEl = document.getElementById("new-cust-name");
+          var phoneEl = document.getElementById("new-cust-phone");
+          var stampsEl = document.getElementById("new-cust-stamps");
+          var name = (nameEl ? nameEl.value : "").trim();
+          var phone = (phoneEl ? phoneEl.value : "").trim();
+          var initialStamps = Math.max(0, Math.floor(Number(stampsEl ? stampsEl.value : 0) || 0));
+
+          if (!name || !phone) {
+            showToast("أدخل اسم العميل ورقم الهاتف.", "warn");
+            return false;
+          }
+
+          var c = {
+            id: generateId("c"),
+            merchantId: m.id,
+            name: name,
+            phone: phone,
+            code: generateUniqueCustomerCode(m.id),
+            stamps: initialStamps,
+            lastStampedAt: initialStamps > 0 ? Date.now() : 0,
+            createdAt: Date.now()
+          };
+
+          customers.unshift(c);
+          saveLocalData();
+          syncCustomerToCloud(c);
+
+          if (nameEl) nameEl.value = "";
+          if (phoneEl) phoneEl.value = "";
+          if (stampsEl) stampsEl.value = "0";
+
+          document.getElementById("added-cust-name").textContent = c.name;
+          document.getElementById("added-cust-code").textContent = c.code;
+          document.getElementById("added-cust-stamps").textContent = String(c.stamps);
+          document.getElementById("added-cust-summary").classList.remove("hidden");
+          document.getElementById("added-cust-wa-btn").onclick = function () { window.openWhatsApp(c.id); };
+
+          updateMerchantStats(m);
+          window.renderMerchantCustomers();
+          showToast("تمت إضافة العميل " + c.name + " برصيد " + c.stamps + " ختم.", "success");
+        } catch (err) {
+          showToast("حدث خطأ أثناء إضافة العميل.", "error");
+        }
+        return false;
+      };
+
+      function awardStampByCode(rawCode, customQty) {
+        var m = merchants.find(function (x) { return x.id === activeMerchantId; });
+        var fb = document.getElementById("scan-feedback-box");
+        if (!m) return false;
+        if (m.suspended) { syncMerchantView(); return false; }
+
+        var qty = Math.max(1, Math.floor(Number(customQty) || 1));
+        var norm = String(rawCode || "").trim().toUpperCase();
+        var c = getMerchantCustomers(m.id).find(function (item) {
+          return String(item.code || "").toUpperCase() === norm;
+        });
+
+        if (!c) {
+          if (fb) {
+            fb.className = "feedback-box feedback-error";
+            fb.textContent = 'لم يتم العثور على عميل بالكود "' + norm + '".';
+          }
+          showToast("كود العميل غير موجود.", "error");
+          return false;
+        }
+
+        if (c.lastStampedAt && Date.now() - Number(c.lastStampedAt) < COOLDOWN_MS) {
+          var left = Math.ceil((COOLDOWN_MS - (Date.now() - Number(c.lastStampedAt))) / 1000);
+          if (fb) {
+            fb.className = "feedback-box feedback-warn";
+            fb.textContent = "يرجى الانتظار " + left + " ثانية قبل إضافة ختم جديد للعميل " + c.name + ".";
+          }
+          showToast("فاصل الـ 60 ثانية سارٍ للعميل " + c.name + " (" + left + "ث).", "warn");
+          return false;
+        }
+
+        c.stamps = Number(c.stamps || 0) + qty;
+        c.lastStampedAt = Date.now();
+        saveLocalData();
+        syncCustomerToCloud(c);
+        updateMerchantStats(m);
+        window.renderMerchantCustomers();
+
+        if (fb) {
+          fb.className = "feedback-box feedback-success";
+          fb.textContent = "تمت إضافة " + qty + " ختم للعميل " + c.name + " — الرصيد الحالي: " + c.stamps + " ختم.";
+        }
+        showToast("أُضيف " + qty + " ختم للعميل " + c.name + " (الإجمالي: " + c.stamps + ").", "success");
+        return true;
+      }
+
+      window.handleManualStampSubmit = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var input = document.getElementById("scan-code-input");
+        var qtyInput = document.getElementById("scan-stamps-qty");
+        var code = input ? input.value : "";
+        var qty = qtyInput ? qtyInput.value : 1;
+        if (awardStampByCode(code, qty) && input) input.value = "";
+        return false;
+      };
+
+      window.adjustCustomerStamps = function (custId, mode) {
+        var m = merchants.find(function (x) { return x.id === activeMerchantId; });
+        if (!m) return;
+        if (m.suspended) { syncMerchantView(); return; }
+        var c = customers.find(function (x) { return x.id === custId && x.merchantId === m.id; });
+        if (!c) return;
+
+        var inp = document.getElementById("qty-" + c.id);
+        var val = Math.floor(Number(inp ? inp.value : NaN));
+        var cur = Number(c.stamps || 0);
+
+        if (mode === "add") {
+          if (c.lastStampedAt && Date.now() - Number(c.lastStampedAt) < COOLDOWN_MS) {
+            var left = Math.ceil((COOLDOWN_MS - (Date.now() - Number(c.lastStampedAt))) / 1000);
+            showToast("يرجى الانتظار " + left + " ثانية قبل إضافة ختم جديد للعميل " + c.name + ".", "warn");
+            return;
+          }
+          var addAmount = !isNaN(val) && val > 0 ? val : 1;
+          c.stamps = cur + addAmount;
+          c.lastStampedAt = Date.now();
+          showToast("تمت إضافة " + addAmount + " ختم للعميل " + c.name + " (الرصيد: " + c.stamps + ").", "success");
+        } else if (mode === "set") {
+          if (isNaN(val) || val < 0) {
+            showToast("أدخل عدداً صحيحاً (0 أو أكثر) لتعيين الرصيد.", "warn");
+            return;
+          }
+          c.stamps = val;
+          c.lastStampedAt = Date.now();
+          showToast("تم تعيين رصيد " + c.name + " إلى " + c.stamps + " ختم.", "success");
+        } else if (mode === "deduct") {
+          if (cur <= 0) {
+            showToast("رصيد العميل 0 ختم بالفعل.", "warn");
+            return;
+          }
+          var dedAmount = !isNaN(val) && val > 0 ? val : 1;
+          if (dedAmount > cur) {
+            showToast("العدد المطلوب خصمه أكبر من رصيد العميل (" + cur + ").", "warn");
+            return;
+          }
+          c.stamps = cur - dedAmount;
+          showToast("تم خصم " + dedAmount + " ختم. المتبقي: " + c.stamps, "success");
+        } else {
+          return;
+        }
+
+        if (inp) inp.value = "";
+        saveLocalData();
+        syncCustomerToCloud(c);
+        updateMerchantStats(m);
+        window.renderMerchantCustomers();
+      };
+
+      window.resetCustomerStamps = function (custId) {
+        var m = merchants.find(function (x) { return x.id === activeMerchantId; });
+        if (!m) return;
+        var c = customers.find(function (x) { return x.id === custId && x.merchantId === m.id; });
+        if (!c) return;
+        if (Number(c.stamps || 0) <= 0) {
+          showToast("رصيد العميل 0 ختم بالفعل.", "warn");
+          return;
+        }
+        openConfirmModal(
+          "تصفير رصيد الأختام",
+          'هل أنت متأكد من تصفير رصيد العميل "' + c.name + '" إلى 0 ختم؟',
+          function () {
+            c.stamps = 0;
+            saveLocalData();
+            syncCustomerToCloud(c);
+            updateMerchantStats(m);
+            window.renderMerchantCustomers();
+            showToast("تم تصفير رصيد العميل " + c.name + ".", "success");
+          }
+        );
+      };
+
+      window.deleteCustomerById = function (custId) {
+        var m = merchants.find(function (x) { return x.id === activeMerchantId; });
+        if (!m) return;
+        var c = customers.find(function (x) { return x.id === custId && x.merchantId === m.id; });
+        if (!c) return;
+        openConfirmModal(
+          "حذف العميل",
+          'هل أنت متأكد من حذف العميل "' + c.name + '" نهائياً؟',
+          function () {
+            customers = customers.filter(function (x) { return x.id !== custId; });
+            saveLocalData();
+            deleteCustomerFromCloud(custId);
+            updateMerchantStats(m);
+            window.renderMerchantCustomers();
+            showToast("تم حذف العميل " + c.name + ".", "info");
+          }
+        );
+      };
+
+      window.openWhatsApp = function (custId) {
+        var c = customers.find(function (x) { return x.id === custId; });
+        if (!c) return;
+        var m = merchants.find(function (x) { return x.id === c.merchantId; });
+        var mName = m ? m.name : "ولاء بلس";
+
+        var digits = normalizePhone(c.phone);
+        if (digits.indexOf("00") === 0) digits = digits.slice(2);
+        else if (digits.indexOf("0") === 0 && digits.length === 10) digits = "218" + digits.slice(1);
+
+        var msg = "مرحباً " + c.name + " من " + mName + "، رصيد أختامك الحالي: " + Number(c.stamps || 0) + " ختم (الكود: " + c.code + ").";
+        window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+      };
+
+      window.renderMerchantCustomers = function () {
+        var tbody = document.getElementById("merchant-customers-tbody");
+        var m = merchants.find(function (x) { return x.id === activeMerchantId; });
+        if (!tbody || !m) return;
+
+        var searchEl = document.getElementById("merchant-search-input");
+        var q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+        var list = getMerchantCustomers(m.id).filter(function (c) {
+          if (!q) return true;
+          return (
+            String(c.name || "").toLowerCase().indexOf(q) !== -1 ||
+            String(c.phone || "").toLowerCase().indexOf(q) !== -1 ||
+            String(c.code || "").toLowerCase().indexOf(q) !== -1
+          );
+        });
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:26px; color:#94a3b8;">لا يوجد عملاء حالياً.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(function (c) {
+          var st = Number(c.stamps || 0);
+          var cooldownNote = "";
+          if (c.lastStampedAt && Date.now() - Number(c.lastStampedAt) < COOLDOWN_MS) {
+            var left = Math.ceil((COOLDOWN_MS - (Date.now() - Number(c.lastStampedAt))) / 1000);
+            cooldownNote = "<div style='font-size:10px; color:#b45309; margin-top:2px;'>آخر ختم قبل قليل (" + left + "ث)</div>";
+          }
+
+          return (
+            "<tr>" +
+            "<td style='font-weight:900;'>" + escapeHtml(c.name) + "</td>" +
+            "<td dir='ltr' style='color:#475569;'>" + escapeHtml(c.phone) + "</td>" +
+            "<td class='mono' style='color:#4338ca; font-weight:900;'>" + escapeHtml(c.code) + "</td>" +
+            "<td style='color:#059669; font-weight:900;'>" + st + " ختم" + cooldownNote + "</td>" +
+            "<td style='font-size:12px; color:#64748b;'>" + formatTimeShort(c.lastStampedAt) + "</td>" +
+            "<td><div class='actions-row'>" +
+            "<input id='qty-" + c.id + "' type='number' min='0' placeholder='العدد' class='qty-input' />" +
+            "<button type='button' class='btn btn-emerald btn-sm' onclick=\"window.adjustCustomerStamps('" + c.id + "','add')\">+ إضافة</button>" +
+            "<button type='button' class='btn btn-indigo-soft btn-sm' onclick=\"window.adjustCustomerStamps('" + c.id + "','set')\">تعيين</button>" +
+            "<button type='button' class='btn btn-amber btn-sm' onclick=\"window.adjustCustomerStamps('" + c.id + "','deduct')\">خصم</button>" +
+            "<button type='button' class='btn btn-amber-soft btn-sm' onclick=\"window.resetCustomerStamps('" + c.id + "')\">تصفير</button>" +
+            "<button type='button' class='btn btn-emerald-soft btn-sm' onclick=\"window.openWhatsApp('" + c.id + "')\">واتساب</button>" +
+            "<button type='button' class='btn btn-rose-soft btn-sm' onclick=\"window.deleteCustomerById('" + c.id + "')\">حذف</button>" +
+            "</div></td>" +
+            "</tr>"
+          );
+        }).join("");
+      };
+
+      /* ---------- بدء التشغيل ---------- */
+      function boot() {
+        try {
+          applyBrandIcons();
+          loadLocalData();
+          populateInquiryStores();
+          window.switchTab("merchant");
+          setTimeout(initFirebaseSync, 300);
+        } catch (e) {}
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+
+      window.addEventListener("beforeunload", function () {
+        activeMerchantId = null;
+        isAdminAuthed = false;
+      });
+    })();
+  </script>
+</body>
+</html>
